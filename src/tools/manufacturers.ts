@@ -5,6 +5,9 @@ import type { Config } from '../config.ts'
 import {
   HIDDEN_NOTE,
   idSchema,
+  nameSchema,
+  tagFilterSchema,
+  tagIdsSchema,
   textSchema,
   toolResult,
   UPDATE_NOTE,
@@ -21,12 +24,13 @@ export function registerManufacturerTools(
     'list_manufacturers',
     {
       title: 'List manufacturers',
-      description: `Lists manufacturers of device models with their name and website. ${HIDDEN_NOTE}`,
+      description: `Lists manufacturers of device models with their name, website and tags. ${HIDDEN_NOTE}`,
+      inputSchema: z.object({ tagId: tagFilterSchema }),
       annotations: { readOnlyHint: true },
     },
-    () =>
+    (query) =>
       toolResult(blacklist, 'manufacturer', () =>
-        api.GET('/api/manufacturers'),
+        api.GET('/api/manufacturers', { params: { query } }),
       ),
   )
 
@@ -56,7 +60,11 @@ export function registerManufacturerTools(
     {
       title: 'Create manufacturer',
       description: `Documents a new manufacturer of device models. Only fill in values the user gave you. Returns the created manufacturer. ${HIDDEN_NOTE}`,
-      inputSchema: z.object({ name: textSchema.min(1), ...fields }),
+      inputSchema: z.object({
+        name: nameSchema,
+        tagIds: tagIdsSchema.optional(),
+        ...fields,
+      }),
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
     (body) =>
@@ -69,10 +77,11 @@ export function registerManufacturerTools(
     'update_manufacturer',
     {
       title: 'Update manufacturer',
-      description: `Changes a manufacturer by its id. ${UPDATE_NOTE} Returns the updated manufacturer. ${HIDDEN_NOTE}`,
+      description: `Changes a manufacturer by its id. ${UPDATE_NOTE} tagIds replaces all its tags. Returns the updated manufacturer. ${HIDDEN_NOTE}`,
       inputSchema: z.object({
         id: idSchema,
-        name: textSchema.min(1).optional(),
+        name: nameSchema.optional(),
+        tagIds: tagIdsSchema.optional(),
         ...fields,
         clear: clearSchema(fields),
       }),

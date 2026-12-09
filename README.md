@@ -16,6 +16,10 @@ blacklist:
   objectTypes: [manufacturer]
 ```
 
+The server reads devices, device models, manufacturers, tags, locations, buildings, floors, rooms, device placements and the active plan of a floor (as an image). With `allowWrite: true` it can also create, change and delete them; shapes on the map and floor plans are only drawn in nimap.
+
+Object types for the blacklist: `device`, `deviceModel`, `deviceType`, `manufacturer`, `tag`, `location`, `building`, `floor`, `room`, `roomType`, `placement` and `floorPlan`.
+
 The blacklist hides data from the AI assistant. A hidden value is replaced with `[hidden]`, and a hidden object type is not returned at all. It is not access control: anyone with the API key can read the same data from the API.
 
 ## Claude Desktop

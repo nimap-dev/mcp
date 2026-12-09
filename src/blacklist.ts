@@ -5,12 +5,24 @@ export const objectTypes = {
     model: 'deviceModel',
     manufacturer: 'manufacturer',
     deviceType: 'deviceType',
+    placement: 'placement',
+    tags: 'tag',
   },
-  deviceModel: { manufacturer: 'manufacturer', deviceType: 'deviceType' },
+  deviceModel: {
+    manufacturer: 'manufacturer',
+    deviceType: 'deviceType',
+    tags: 'tag',
+  },
   deviceType: {},
-  manufacturer: {},
+  manufacturer: { tags: 'tag' },
+  tag: {},
   location: {},
   building: {},
+  floor: { building: 'building' },
+  room: { floor: 'floor', building: 'building', roomType: 'roomType' },
+  roomType: {},
+  placement: { floor: 'floor', building: 'building', room: 'room' },
+  floorPlan: {},
 } as const satisfies Record<string, Record<string, string>>
 
 export type ObjectType = keyof typeof objectTypes
@@ -31,6 +43,9 @@ export function filterObject(
   value: unknown,
 ): unknown {
   if (isHidden(blacklist, type)) return HIDDEN
+  if (Array.isArray(value)) {
+    return value.map((item) => filterObject(blacklist, type, item))
+  }
   if (typeof value !== 'object' || value === null) return value
 
   const nested: Partial<Record<string, ObjectType>> = objectTypes[type]

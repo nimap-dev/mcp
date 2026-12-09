@@ -102,10 +102,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the files attached to a location or a building */
+        /** Lists the files attached to a record */
         get: operations["list-assets"];
         put?: never;
-        /** Uploads a file, optionally attaching it to a location or a building */
+        /** Uploads a file, optionally attaching it to a record */
         post: operations["upload-asset"];
         delete?: never;
         options?: never;
@@ -122,6 +122,74 @@ export interface paths {
         };
         /** Returns the bytes of the asset with the provided id */
         get: operations["get-asset-content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{id}/drawing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Describes the layers, units and extent of the DXF drawing with the provided id */
+        get: operations["get-asset-drawing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{id}/drawing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns a small PNG of the chosen layers of the DXF drawing with the provided id */
+        get: operations["get-asset-drawing-preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts the pages a floor plan can be drawn from in the asset with the provided id */
+        get: operations["get-asset-pages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns a small PNG of one page of a PDF or SVG asset, to choose a floor plan from */
+        get: operations["get-asset-page"];
         put?: never;
         post?: never;
         delete?: never;
@@ -443,7 +511,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Returns all devices, optionally narrowed to a type, model or manufacturer */
+        /** Returns all devices, optionally narrowed to a type, model, manufacturer or place */
         get: operations["list-devices"];
         put?: never;
         /**
@@ -479,6 +547,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{id}/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Places the device on a floor, optionally in a room and at a position
+         * @description Moving the position within the same floor and room changes the current placement. A different floor or room ends it and starts a new one, so the move stays in the device's history.
+         */
+        put: operations["set-device-placement"];
+        post?: never;
+        /**
+         * Removes the device from the map
+         * @description Ends the current placement only. The device, its data and its placement history stay.
+         */
+        delete: operations["remove-device-placement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Returns where the device has been, newest first
+         * @description Each entry is a stay on one floor and in one room. Moving the position within them changes the entry rather than adding one.
+         */
+        get: operations["list-device-placements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}/status": {
         parameters: {
             query?: never;
@@ -494,6 +606,104 @@ export interface paths {
         head?: never;
         /** Updates the status of the device with the provided id */
         patch: operations["update-device-status"];
+        trace?: never;
+    };
+    "/api/floors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns all floors, optionally narrowed to a single building */
+        get: operations["list-floors"];
+        put?: never;
+        /** Creates a floor in a building */
+        post: operations["create-floor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/floors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the floor with the provided id */
+        get: operations["get-floor"];
+        /** Updates the floor with the provided id */
+        put: operations["update-floor"];
+        post?: never;
+        /**
+         * Deletes the floor with the provided id
+         * @description Refused while the floor has any room, floor plan version or placed device.
+         */
+        delete: operations["delete-floor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/floors/{id}/plan-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the floor plan versions of the floor with the provided id, newest first */
+        get: operations["list-floor-plan-versions"];
+        put?: never;
+        /**
+         * Draws a new draft floor plan version from an uploaded file
+         * @description The draft starts where the active version lies, at the same real size, or otherwise over the building. It becomes the floor's plan only once activated.
+         */
+        post: operations["create-floor-plan-version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/floors/{id}/rooms/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Creates many active rooms on the floor with the provided id at once
+         * @description Either every room is created or, when one is refused, none is.
+         */
+        post: operations["import-rooms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/floors/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Updates the status of the floor with the provided id */
+        patch: operations["update-floor-status"];
         trace?: never;
     };
     "/api/locations": {
@@ -607,6 +817,206 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan-versions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the floor plan version with the provided id */
+        get: operations["get-floor-plan-version"];
+        put?: never;
+        post?: never;
+        /**
+         * Deletes the floor plan version with the provided id
+         * @description Any version can go, the active one included; the floor then shows no plan until another is activated. The uploaded file and converted image are removed once nothing else uses them.
+         */
+        delete: operations["delete-floor-plan-version"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan-versions/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Makes the draft floor plan version with the provided id the floor's plan
+         * @description The version that was active until now is archived.
+         */
+        post: operations["activate-floor-plan-version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan-versions/{id}/drawing-rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
+         * @description The rooms are the closed shapes on the outline layers or, in a drawing without them, the spaces between the walls around each label. Each room is placed on the map as the plan is, ready to be imported onto the floor.
+         */
+        get: operations["list-floor-plan-drawing-rooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan-versions/{id}/georeference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Places the floor plan version with the provided id on the map
+         * @description An archived version keeps where it was and is refused.
+         */
+        put: operations["update-floor-plan-georeference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns all room types */
+        get: operations["list-room-types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns all rooms, optionally narrowed to a floor, building or type */
+        get: operations["list-rooms"];
+        put?: never;
+        /** Creates a room on a floor */
+        post: operations["create-room"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the room with the provided id */
+        get: operations["get-room"];
+        /** Updates the room with the provided id */
+        put: operations["update-room"];
+        post?: never;
+        /**
+         * Deletes the room with the provided id
+         * @description Refused while a device is placed in the room.
+         */
+        delete: operations["delete-room"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Updates the status of the room with the provided id */
+        patch: operations["update-room-status"];
+        trace?: never;
+    };
+    "/api/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the tags of one kind of record */
+        get: operations["list-tags"];
+        put?: never;
+        /**
+         * Creates a tag
+         * @description A name already taken within the kind, in any case, is refused with 409 and the existing tag's id.
+         */
+        post: operations["create-tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Renames or recolours the tag with the provided id
+         * @description The kind of a tag never changes.
+         */
+        put: operations["update-tag"];
+        post?: never;
+        /**
+         * Deletes the tag with the provided id
+         * @description The tag is taken off every record that carries it; the records stay.
+         */
+        delete: operations["delete-tag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -642,6 +1052,50 @@ export interface components {
             caption?: string;
             id: string;
         };
+        AssetDrawingResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AssetDrawingResponse.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description The coordinate system the drawing is drawn in, when it is one a plan can be placed by
+             * @enum {string}
+             */
+            crs?: "EPSG:5514";
+            /**
+             * Format: double
+             * @description Real metres per unit at which the drawing lies in its coordinate system; present with crs, and may differ from what the drawing's units say
+             */
+            crsMetresPerUnit?: number;
+            /** @description Where the visible layers lie, in drawing units, without stray far-off entities; omitted for an empty drawing */
+            extent?: components["schemas"]["DrawingExtent"];
+            layers: components["schemas"]["DrawingLayer"][];
+            /**
+             * Format: double
+             * @description Real metres one unit covers, as the drawing's units say; omitted when they say nothing
+             */
+            metresPerUnit?: number;
+            /**
+             * Format: int64
+             * @description The drawing's $INSUNITS code
+             */
+            units: number;
+        };
+        AssetPagesResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AssetPagesResponse.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Pages a floor plan can be drawn from; only a PDF has more than one
+             */
+            pageCount: number;
+        };
         AssetResponse: {
             /**
              * Format: uri
@@ -676,6 +1130,10 @@ export interface components {
             /** @description Username and password login is available */
             password: boolean;
         };
+        BuildingRef: {
+            id: string;
+            name: string;
+        };
         BuildingResponse: {
             /**
              * Format: uri
@@ -686,6 +1144,16 @@ export interface components {
             address?: components["schemas"]["Address"];
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: int64
+             * @description Planned and active devices currently placed on its floors.
+             */
+            deviceCount: number;
+            /**
+             * Format: int64
+             * @description Planned and active floors in the building.
+             */
+            floorCount: number;
             footprint: components["schemas"]["MultiPolygon"];
             id: string;
             locationId?: string;
@@ -786,6 +1254,8 @@ export interface components {
             rackUnits?: number;
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+            /** @description Device model tags to put on the model */
+            tagIds?: string[];
             /** @description A hardware revision or variant sold under the same name, such as rev 2 */
             variant?: string;
             /** @description The model's page on the manufacturer's site */
@@ -818,6 +1288,56 @@ export interface components {
             serialNumber?: string;
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+            /** @description Device tags to put on the device */
+            tagIds?: string[];
+        };
+        CreateFloorPlanVersionRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateFloorPlanVersionRequest.json
+             */
+            readonly $schema?: string;
+            description?: string;
+            /** @description The layers of a DXF drawing to draw; defaults to the visible ones */
+            layers?: string[];
+            /**
+             * Format: double
+             * @description Real metres one unit of a DXF drawing covers; defaults to what the drawing's units say, and is needed when they say nothing
+             */
+            metresPerUnit?: number;
+            /**
+             * Format: int32
+             * @description The page of a PDF to draw the plan from; defaults to the first
+             */
+            page?: number;
+            /** @description Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates */
+            placeFromCoordinates?: boolean;
+            /** @description An uploaded PDF, SVG, DXF or image */
+            sourceAssetId: string;
+        };
+        CreateFloorRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateFloorRequest.json
+             */
+            readonly $schema?: string;
+            /** @description The building the floor belongs to; it cannot be changed later */
+            buildingId: string;
+            /**
+             * Format: double
+             * @description Height of the floor level in metres
+             */
+            elevation?: number;
+            name: string;
+            /**
+             * Format: int32
+             * @description Unique within the building; 0 is usually the ground floor and basements are negative
+             */
+            number: number;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
         };
         CreateLocationRequest: {
             /**
@@ -836,6 +1356,44 @@ export interface components {
             representativePoint?: components["schemas"]["Point"];
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        CreateRoomRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateRoomRequest.json
+             */
+            readonly $schema?: string;
+            /** @description Department or person responsible for the room */
+            department?: string;
+            description?: string;
+            /** @description The floor the room is on; it cannot be changed later */
+            floorId: string;
+            name: string;
+            notes?: string;
+            /** @description The room number as it is written on the door */
+            number?: string;
+            /** @description The shape of the room in [longitude, latitude] */
+            outline?: components["schemas"]["MultiPolygon"];
+            roomTypeId?: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        CreateTagRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateTagRequest.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description Leave it out to get the next colour of the palette
+             * @enum {string}
+             */
+            color?: "gray" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink";
+            /** @enum {string} */
+            kind: "device" | "device_model" | "manufacturer";
+            name: string;
         };
         CreateUserInputBody: {
             /**
@@ -956,6 +1514,8 @@ export interface components {
             rackUnits?: number;
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+            /** @description The model's tags, by name */
+            tags: components["schemas"]["TagRef"][];
             /** Format: date-time */
             updatedAt: string;
             /** @description A hardware revision or variant sold under the same name, such as rev 2 */
@@ -964,6 +1524,34 @@ export interface components {
             website?: string;
             /** Format: int32 */
             widthMm?: number;
+        };
+        DevicePlacementHistoryResponse: {
+            building: components["schemas"]["BuildingRef"];
+            floor: components["schemas"]["FloorRef"];
+            id: string;
+            /** Format: date-time */
+            placedAt: string;
+            /** @description The last position the device had while placed here */
+            position?: components["schemas"]["Point"];
+            /**
+             * Format: date-time
+             * @description When the device left; missing for where it is now
+             */
+            removedAt?: string;
+            room?: components["schemas"]["RoomRef"];
+        };
+        DevicePlacementResponse: {
+            building: components["schemas"]["BuildingRef"];
+            floor: components["schemas"]["FloorRef"];
+            /**
+             * Format: date-time
+             * @description When the device was put on this floor or in this room
+             */
+            placedAt: string;
+            /** @description Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position */
+            position?: components["schemas"]["Point"];
+            /** @description The room the device is in; a device can be on a floor without being in a room */
+            room?: components["schemas"]["RoomRef"];
         };
         DeviceResponse: {
             /**
@@ -990,9 +1578,13 @@ export interface components {
             notes?: string;
             /** @description What is actually written on the device */
             physicalLabel?: string;
+            /** @description Where the device is now; a device that is not placed anywhere has none */
+            placement?: components["schemas"]["DevicePlacementResponse"];
             serialNumber?: string;
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+            /** @description The device's tags, by name */
+            tags: components["schemas"]["TagRef"][];
             /** Format: date-time */
             updatedAt: string;
         };
@@ -1009,6 +1601,57 @@ export interface components {
             nextCode?: string;
             /** Format: int32 */
             sortOrder: number;
+        };
+        DrawingExtent: {
+            /** Format: double */
+            maxX: number;
+            /** Format: double */
+            maxY: number;
+            /** Format: double */
+            minX: number;
+            /** Format: double */
+            minY: number;
+        };
+        DrawingLayer: {
+            /**
+             * Format: int64
+             * @description The AutoCAD colour index of the layer
+             */
+            color: number;
+            /** Format: int64 */
+            entityCount: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description How many closed outlines and hatches the layer holds
+             */
+            shapes: number;
+            /**
+             * Format: int64
+             * @description How many texts the layer holds
+             */
+            texts: number;
+            /** @description Whether the layer is switched on and thawed in the drawing */
+            visible: boolean;
+        };
+        DrawingRoom: {
+            /**
+             * Format: double
+             * @description Square metres
+             */
+            area: number;
+            /** @description Empty when no label in the room names it */
+            name: string;
+            number?: string;
+            /** @description The shape of the room in [longitude, latitude], placed as the plan is */
+            outline: components["schemas"]["MultiPolygon"];
+            /** @description A room already on the floor that covers more than half of this one */
+            overlapsRoomId?: string;
+            /**
+             * Format: double
+             * @description The square metres a label of the room states
+             */
+            statedArea?: number;
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -1057,6 +1700,111 @@ export interface components {
              */
             type: string;
         };
+        FloorPlanDrawing: {
+            /** @description The layers of the DXF drawing the plan was drawn from */
+            layers: string[];
+            /**
+             * Format: double
+             * @description Real metres one unit of the drawing covers
+             */
+            metresPerUnit: number;
+        };
+        FloorPlanGeoreference: {
+            /** @description Where the centre of the plan lies on the map */
+            anchor: components["schemas"]["LonLat"];
+            /** @description Corners of the raster on the map: top left, top right, bottom right, bottom left */
+            corners: components["schemas"]["LonLat"][];
+            /**
+             * Format: double
+             * @description Real metres covered by one pixel of the raster
+             */
+            pixelSize: number;
+            /**
+             * Format: double
+             * @description Degrees clockwise from north
+             */
+            rotation: number;
+        };
+        FloorPlanRaster: {
+            /** @description The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge */
+            assetId: string;
+            /** Format: int32 */
+            height: number;
+            /** Format: int32 */
+            width: number;
+        };
+        FloorPlanSource: {
+            assetId: string;
+            contentType: string;
+            filename: string;
+            /**
+             * Format: int32
+             * @description The page of a PDF the plan was drawn from
+             */
+            page?: number;
+        };
+        FloorPlanVersionResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/FloorPlanVersionResponse.json
+             */
+            readonly $schema?: string;
+            /** Format: date-time */
+            activatedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string;
+            /** @description Present for a plan drawn from a DXF drawing */
+            drawing?: components["schemas"]["FloorPlanDrawing"];
+            floorId: string;
+            georeference: components["schemas"]["FloorPlanGeoreference"];
+            id: string;
+            raster: components["schemas"]["FloorPlanRaster"];
+            source: components["schemas"]["FloorPlanSource"];
+            /** @enum {string} */
+            status: "draft" | "active" | "archived";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FloorRef: {
+            id: string;
+            name: string;
+            /** Format: int32 */
+            number: number;
+        };
+        FloorResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/FloorResponse.json
+             */
+            readonly $schema?: string;
+            building: components["schemas"]["BuildingRef"];
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: double
+             * @description Height of the floor level in metres
+             */
+            elevation?: number;
+            id: string;
+            name: string;
+            /**
+             * Format: int32
+             * @description Order of the floor in its building; 0 is usually the ground floor and basements are negative
+             */
+            number: number;
+            /**
+             * Format: int64
+             * @description Rooms on the floor, whatever their status
+             */
+            roomCount: number;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+            /** Format: date-time */
+            updatedAt: string;
+        };
         Identity: {
             /** @description Email the issuer reported at the last login */
             email?: string;
@@ -1075,6 +1823,33 @@ export interface components {
             linkedAt: string;
             /** @description The account's stable id at the issuer */
             subject: string;
+        };
+        ImportRoom: {
+            name: string;
+            /** @description The room number as it is written on the door */
+            number?: string;
+            /** @description The shape of the room in [longitude, latitude] */
+            outline: components["schemas"]["MultiPolygon"];
+            roomTypeId?: string;
+        };
+        ImportRoomsRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ImportRoomsRequest.json
+             */
+            readonly $schema?: string;
+            rooms: components["schemas"]["ImportRoom"][];
+        };
+        ImportRoomsResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ImportRoomsResponse.json
+             */
+            readonly $schema?: string;
+            /** @description The created rooms, in the order they were given */
+            ids: string[];
         };
         LocationResponse: {
             /**
@@ -1113,6 +1888,12 @@ export interface components {
              */
             username: string;
         };
+        LonLat: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+        };
         ManufacturerRef: {
             id: string;
             name: string;
@@ -1126,6 +1907,8 @@ export interface components {
             readonly $schema?: string;
             name: string;
             notes?: string;
+            /** @description Manufacturer tags, replacing the ones it has; leave it out to keep them */
+            tagIds?: string[];
             website?: string;
         };
         ManufacturerResponse: {
@@ -1140,6 +1923,8 @@ export interface components {
             id: string;
             name: string;
             notes?: string;
+            /** @description The manufacturer's tags, by name */
+            tags: components["schemas"]["TagRef"][];
             /** Format: date-time */
             updatedAt: string;
             website?: string;
@@ -1217,6 +2002,69 @@ export interface components {
             /** @description New account password */
             newPassword: string;
         };
+        RoomRef: {
+            id: string;
+            name: string;
+            number?: string;
+        };
+        RoomResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RoomResponse.json
+             */
+            readonly $schema?: string;
+            building: components["schemas"]["BuildingRef"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Department or person responsible for the room */
+            department?: string;
+            description?: string;
+            floor: components["schemas"]["FloorRef"];
+            id: string;
+            name: string;
+            notes?: string;
+            /** @description The room number as it is written on the door */
+            number?: string;
+            /** @description The shape of the room in [longitude, latitude]; omit for a room nobody has drawn yet */
+            outline?: components["schemas"]["MultiPolygon"];
+            roomType?: components["schemas"]["RoomTypeRef"];
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RoomTypeRef: {
+            code: string;
+            /** @description A lucide icon name */
+            icon: string;
+            id: string;
+            name: string;
+        };
+        RoomTypeResponse: {
+            code: string;
+            /** @description A lucide icon name */
+            icon: string;
+            id: string;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        SetDevicePlacementRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SetDevicePlacementRequest.json
+             */
+            readonly $schema?: string;
+            /** @description Put the device in whichever room of the floor covers the position, instead of giving roomId */
+            autoRoom?: boolean;
+            floorId: string;
+            /** @description Where on the floor, in [longitude, latitude]; leave it out when only the room is known */
+            position?: components["schemas"]["Point"];
+            /** @description A room on the same floor; leave it out for a device on the floor but in no room */
+            roomId?: string;
+        };
         SuggestLocationRequest: {
             /**
              * Format: uri
@@ -1236,6 +2084,38 @@ export interface components {
             readonly $schema?: string;
             id: string;
             name: string;
+        };
+        TagRef: {
+            /** @enum {string} */
+            color: "gray" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink";
+            id: string;
+            name: string;
+        };
+        TagResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/TagResponse.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            color: "gray" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink";
+            /** Format: date-time */
+            createdAt: string;
+            id: string;
+            /**
+             * @description Which records the tag is for; each kind has a list of its own
+             * @enum {string}
+             */
+            kind: "device" | "device_model" | "manufacturer";
+            name: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: int64
+             * @description How many records carry the tag
+             */
+            usageCount: number;
         };
         UpdateAccountInputBody: {
             /**
@@ -1337,6 +2217,8 @@ export interface components {
             powerWattsMax?: number;
             /** Format: int32 */
             rackUnits?: number;
+            /** @description The model's tags, replacing the ones it has; leave it out to keep them */
+            tagIds?: string[];
             /** @description A hardware revision or variant sold under the same name, such as rev 2 */
             variant?: string;
             /** @description The model's page on the manufacturer's site */
@@ -1377,12 +2259,65 @@ export interface components {
             /** @description What is actually written on the device */
             physicalLabel?: string;
             serialNumber?: string;
+            /** @description The device's tags, replacing the ones it has; leave it out to keep them */
+            tagIds?: string[];
         };
         UpdateDeviceStatusRequest: {
             /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
              * @example https://example.com/schemas/UpdateDeviceStatusRequest.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        UpdateFloorPlanGeoreferenceRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateFloorPlanGeoreferenceRequest.json
+             */
+            readonly $schema?: string;
+            /** @description Where the centre of the plan lies on the map */
+            anchor: components["schemas"]["LonLat"];
+            /** @description On the active version, move the rooms of the floor along with the plan so they stay where they were drawn on it */
+            moveObjects: boolean;
+            /**
+             * Format: double
+             * @description Real metres covered by one pixel of the raster
+             */
+            pixelSize: number;
+            /**
+             * Format: double
+             * @description Degrees clockwise from north; any value is brought into 0 to 360
+             */
+            rotation: number;
+        };
+        UpdateFloorRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateFloorRequest.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: double
+             * @description Height of the floor level in metres
+             */
+            elevation?: number;
+            name: string;
+            /**
+             * Format: int32
+             * @description Unique within the building; 0 is usually the ground floor and basements are negative
+             */
+            number: number;
+        };
+        UpdateFloorStatusRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateFloorStatusRequest.json
              */
             readonly $schema?: string;
             /** @enum {string} */
@@ -1425,6 +2360,45 @@ export interface components {
             currentPassword?: string;
             /** @description New account password */
             newPassword: string;
+        };
+        UpdateRoomRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateRoomRequest.json
+             */
+            readonly $schema?: string;
+            /** @description Department or person responsible for the room */
+            department?: string;
+            description?: string;
+            name: string;
+            notes?: string;
+            /** @description The room number as it is written on the door */
+            number?: string;
+            /** @description The shape of the room in [longitude, latitude]; omit to remove it */
+            outline?: components["schemas"]["MultiPolygon"];
+            roomTypeId?: string;
+        };
+        UpdateRoomStatusRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateRoomStatusRequest.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        UpdateTagRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateTagRequest.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            color: "gray" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink";
+            name: string;
         };
         UpdateUserInputBody: {
             /**
@@ -1743,7 +2717,7 @@ export interface operations {
     "list-assets": {
         parameters: {
             query: {
-                resourceType: "location" | "building" | "device_model";
+                resourceType: "location" | "building" | "device_model" | "floor" | "room";
                 resourceId: string;
             };
             header?: never;
@@ -1776,7 +2750,7 @@ export interface operations {
         parameters: {
             query?: {
                 title?: string;
-                resourceType?: "location" | "building" | "device_model";
+                resourceType?: "location" | "building" | "device_model" | "floor" | "room";
                 resourceId?: string;
             };
             header: {
@@ -1814,7 +2788,7 @@ export interface operations {
     "get-asset-content": {
         parameters: {
             query?: {
-                variant?: "original" | "thumb" | "preview";
+                variant?: "original" | "thumb" | "preview" | "plan-small";
             };
             header?: never;
             path: {
@@ -1831,6 +2805,134 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-asset-drawing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDrawingResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-asset-drawing-preview": {
+        parameters: {
+            query?: {
+                /** @description The layers to draw; defaults to the visible ones */
+                layers?: string[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The drawing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-asset-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetPagesResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-asset-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
                 };
             };
             /** @description Error */
@@ -2416,6 +3518,8 @@ export interface operations {
                 manufacturerId?: string;
                 /** @description Only return models mounted this way. Omit it to list models however they are mounted. */
                 mounting?: "rack" | "wall" | "desktop" | "din_rail" | "ceiling" | "pole" | "embedded" | "other";
+                /** @description Only return models with at least one of these tags. */
+                tagId?: string[];
             };
             header?: never;
             path?: never;
@@ -2646,6 +3750,16 @@ export interface operations {
                 deviceModelId?: string;
                 /** @description Only return devices whose model this manufacturer makes. */
                 manufacturerId?: string;
+                /** @description Only return devices placed on this floor. */
+                floorId?: string;
+                /** @description Only return devices placed in this room. */
+                roomId?: string;
+                /** @description Only return devices placed in this building. */
+                buildingId?: string;
+                /** @description Only return devices that are placed somewhere, or only those that are not. */
+                placement?: "placed" | "unplaced";
+                /** @description Only return devices with at least one of these tags. */
+                tagId?: string[];
             };
             header?: never;
             path?: never;
@@ -2801,6 +3915,101 @@ export interface operations {
             };
         };
     };
+    "set-device-placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDevicePlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "remove-device-placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-device-placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePlacementHistoryResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "update-device-status": {
         parameters: {
             query?: never;
@@ -2823,6 +4032,304 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-floors": {
+        parameters: {
+            query?: {
+                /** @description Lifecycle statuses to include. Defaults to planned and active. */
+                status?: ("planned" | "active" | "decommissioned" | "archived")[];
+                /** @description Only return the floors of this building. */
+                buildingId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFloorRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFloorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-floor-plan-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanVersionResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-floor-plan-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFloorPlanVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanVersionResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "import-rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRoomsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRoomsResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-floor-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFloorStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorResponse"];
                 };
             };
             /** @description Error */
@@ -3066,7 +4573,10 @@ export interface operations {
     };
     "list-manufacturers": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only return manufacturers with at least one of these tags. */
+                tagId?: string[];
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3193,6 +4703,528 @@ export interface operations {
         };
     };
     "delete-manufacturer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-floor-plan-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanVersionResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-floor-plan-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "activate-floor-plan-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanVersionResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-floor-plan-drawing-rooms": {
+        parameters: {
+            query?: {
+                /** @description Layers whose closed shapes are room outlines */
+                outlineLayers?: string[];
+                /** @description Layers of the walls, doors and windows the rooms lie between, for a drawing without room outlines; instead of outlineLayers */
+                wallLayers?: string[];
+                /** @description Layers whose texts name and number the rooms they lie in; required with wallLayers */
+                labelLayers?: string[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingRoom"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-floor-plan-georeference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFloorPlanGeoreferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanVersionResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-room-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomTypeResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-rooms": {
+        parameters: {
+            query?: {
+                /** @description Lifecycle statuses to include. Defaults to planned and active. */
+                status?: ("planned" | "active" | "decommissioned" | "archived")[];
+                /** @description Only return the rooms on this floor. */
+                floorId?: string;
+                /** @description Only return the rooms in this building, on any of its floors. */
+                buildingId?: string;
+                /** @description Only return rooms of this type. */
+                roomTypeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-room-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-tags": {
+        parameters: {
+            query: {
+                kind: "device" | "device_model" | "manufacturer";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTagRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTagRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-tag": {
         parameters: {
             query?: never;
             header?: never;

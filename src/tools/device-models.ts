@@ -5,8 +5,11 @@ import type { Config } from '../config.ts'
 import {
   HIDDEN_NOTE,
   idSchema,
+  nameSchema,
   statusEnum,
   statusSchema,
+  tagFilterSchema,
+  tagIdsSchema,
   textSchema,
   toolResult,
   UPDATE_NOTE,
@@ -36,7 +39,7 @@ export function registerDeviceModelTools(
     'list_device_models',
     {
       title: 'List device models',
-      description: `Lists device models (the catalog of products devices are instances of) with manufacturer, type, part number, mounting, size, power and PoE, and end of sale and support dates. ${HIDDEN_NOTE}`,
+      description: `Lists device models (the catalog of products devices are instances of) with manufacturer, type, part number, mounting, size, power and PoE, end of sale and support dates, and tags. ${HIDDEN_NOTE}`,
       inputSchema: z.object({
         status: statusSchema,
         deviceTypeId: z
@@ -50,6 +53,7 @@ export function registerDeviceModelTools(
         mounting: mountingEnum
           .optional()
           .describe('Only models mounted this way.'),
+        tagId: tagFilterSchema,
       }),
       annotations: { readOnlyHint: true },
     },
@@ -78,6 +82,7 @@ export function registerDeviceModelTools(
   const positive = z.int().min(1)
   const fields = {
     displayName: textSchema
+      .max(100)
       .optional()
       .describe(
         'A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC.',
@@ -130,10 +135,11 @@ export function registerDeviceModelTools(
       title: 'Create device model',
       description: `Documents a new device model in the catalog. Only fill in values the user gave you; never make up dimensions, power or dates. Returns the created model. ${HIDDEN_NOTE}`,
       inputSchema: z.object({
-        name: textSchema.min(1).describe('The model name, such as RB760iGS.'),
+        name: nameSchema.describe('The model name, such as RB760iGS.'),
         manufacturerId: idSchema,
         deviceTypeId: idSchema,
         status: statusEnum,
+        tagIds: tagIdsSchema.optional(),
         ...fields,
       }),
       annotations: { readOnlyHint: false, destructiveHint: false },
@@ -148,12 +154,13 @@ export function registerDeviceModelTools(
     'update_device_model',
     {
       title: 'Update device model',
-      description: `Changes a device model by its id. ${UPDATE_NOTE} Use update_device_model_status to change its status. Returns the updated model. ${HIDDEN_NOTE}`,
+      description: `Changes a device model by its id. ${UPDATE_NOTE} tagIds replaces all its tags. Use update_device_model_status to change its status. Returns the updated model. ${HIDDEN_NOTE}`,
       inputSchema: z.object({
         id: idSchema,
-        name: textSchema.min(1).optional(),
+        name: nameSchema.optional(),
         manufacturerId: idSchema.optional(),
         deviceTypeId: idSchema.optional(),
+        tagIds: tagIdsSchema.optional(),
         ...fields,
         clear: clearSchema(fields),
       }),
@@ -177,6 +184,7 @@ export function registerDeviceModelTools(
           updatedAt,
           deviceType,
           manufacturer,
+          tags,
           ...rest
         } = current.data
         return api.PUT('/api/device-models/{id}', {
