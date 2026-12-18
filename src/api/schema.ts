@@ -430,6 +430,26 @@ export interface paths {
         patch: operations["update-building-status"];
         trace?: never;
     };
+    "/api/device-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Returns a PDF with QR labels for the given devices
+         * @description Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+         */
+        post: operations["print-device-labels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/device-models": {
         parameters: {
             query?: never;
@@ -972,6 +992,123 @@ export interface paths {
         patch: operations["update-room-status"];
         trace?: never;
     };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finds records by name, code, address, serial or inventory number and the like
+         * @description Searches devices, locations, buildings, floors, rooms, models, manufacturers, VLANs, subnets and tags. Exact matches come first, then matches at the start of a field, then anywhere in it. A full IP address also finds the most specific subnet that holds it.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/subnets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns all subnets with their usage, IPv4 before IPv6 and in address order */
+        get: operations["list-subnets"];
+        put?: never;
+        /**
+         * Creates a subnet
+         * @description Refused when the same network is already there; a subnet may sit inside a larger one.
+         */
+        post: operations["create-subnet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/subnets/unassigned-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns planned and active devices whose management IP is in no subnet */
+        get: operations["list-unassigned-devices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/subnets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the subnet with the provided id */
+        get: operations["get-subnet"];
+        /** Updates the subnet with the provided id */
+        put: operations["update-subnet"];
+        post?: never;
+        /**
+         * Deletes the subnet with the provided id
+         * @description Its reserved ranges go with it. Smaller subnets and device addresses inside it then belong to the next larger subnet.
+         */
+        delete: operations["delete-subnet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/subnets/{id}/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lays out the subnet's addresses in order
+         * @description Lists planned and active devices whose management IP falls in the subnet and not in a smaller one, the gateway, reserved ranges, the DHCP range, smaller subnets inside it and the free ranges between them. Entries can overlap, such as a device inside the DHCP range; free ranges never do.
+         */
+        get: operations["list-subnet-addresses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/subnets/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Updates the status of the subnet with the provided id */
+        patch: operations["update-subnet-status"];
+        trace?: never;
+    };
     "/api/tags": {
         parameters: {
             query?: never;
@@ -1017,6 +1154,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vlans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns all VLANs, ordered by VLAN ID */
+        get: operations["list-vlans"];
+        put?: never;
+        /** Creates a VLAN */
+        post: operations["create-vlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vlans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the VLAN with the provided id */
+        get: operations["get-vlan"];
+        /** Updates the VLAN with the provided id */
+        put: operations["update-vlan"];
+        post?: never;
+        /**
+         * Deletes the VLAN with the provided id
+         * @description Refused while any subnet is on the VLAN.
+         */
+        delete: operations["delete-vlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vlans/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Updates the status of the VLAN with the provided id */
+        patch: operations["update-vlan-status"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1046,6 +1240,12 @@ export interface components {
             street?: string;
             /** @description Postal code, in whatever shape the country writes it */
             zip?: string;
+        };
+        AddressRange: {
+            /** @description The first address, included */
+            first: string;
+            /** @description The last address, included */
+            last: string;
         };
         AssetAttachmentResponse: {
             asset: components["schemas"]["AssetResponse"];
@@ -1379,6 +1579,30 @@ export interface components {
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
         };
+        CreateSubnetRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateSubnetRequest.json
+             */
+            readonly $schema?: string;
+            buildingId?: string;
+            description?: string;
+            dhcpRange?: components["schemas"]["AddressRange"];
+            /** @description One address inside the subnet */
+            gateway?: string;
+            /** @description Where the subnet is used; at most one of locationId and buildingId */
+            locationId?: string;
+            name?: string;
+            /** @description The network in CIDR notation; host bits are cleared, so 10.20.0.5/24 is saved as 10.20.0.0/24 */
+            prefix: string;
+            purpose?: string;
+            /** @description Ranges kept free for a purpose; they must not overlap each other */
+            reservedRanges?: components["schemas"]["ReservedRange"][];
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+            vlanId?: string;
+        };
         CreateTagRequest: {
             /**
              * Format: uri
@@ -1419,6 +1643,23 @@ export interface components {
              * @example admin
              */
             username: string;
+        };
+        CreateVLANRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateVLANRequest.json
+             */
+            readonly $schema?: string;
+            description?: string;
+            name: string;
+            /**
+             * Format: int32
+             * @description The VLAN ID, unique in the instance
+             */
+            number: number;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
         };
         CreatedAPIKey: {
             /**
@@ -1583,10 +1824,14 @@ export interface components {
             serialNumber?: string;
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
+            /** @description The smallest subnet its management IP falls in */
+            subnet?: components["schemas"]["SubnetRef"];
             /** @description The device's tags, by name */
             tags: components["schemas"]["TagRef"][];
             /** Format: date-time */
             updatedAt: string;
+            /** @description The VLAN of that subnet */
+            vlan?: components["schemas"]["VLANRef"];
         };
         DeviceTypeResponse: {
             code: string;
@@ -1851,6 +2096,35 @@ export interface components {
             /** @description The created rooms, in the order they were given */
             ids: string[];
         };
+        LabelSheet: {
+            /**
+             * @description Columns x rows, then the width x height of one label in millimeters
+             * @enum {string}
+             */
+            format: "3x8-70x37" | "3x7-63.5x38.1" | "2x7-99.1x38.1" | "4x10-48.5x25.4" | "5x13-38.1x21.2";
+            /**
+             * Format: int64
+             * @description Position of the first label, counted from 1 row by row, to finish a partly used sheet
+             * @default 1
+             */
+            startAt: number;
+        };
+        LabelSize: {
+            /**
+             * Format: double
+             * @description In millimeters
+             */
+            height: number;
+            /**
+             * Format: double
+             * @description In millimeters
+             */
+            width: number;
+        };
+        LocationRef: {
+            id: string;
+            name: string;
+        };
         LocationResponse: {
             /**
              * Format: uri
@@ -1992,6 +2266,27 @@ export interface components {
              */
             timezone?: "Etc/GMT+12" | "Pacific/Pago_Pago" | "Pacific/Honolulu" | "Pacific/Marquesas" | "America/Anchorage" | "America/Los_Angeles" | "America/Denver" | "America/Phoenix" | "America/Chicago" | "America/Mexico_City" | "America/New_York" | "America/Bogota" | "America/Halifax" | "America/Caracas" | "America/St_Johns" | "America/Sao_Paulo" | "America/Argentina/Buenos_Aires" | "America/Noronha" | "Atlantic/Azores" | "Atlantic/Cape_Verde" | "UTC" | "Europe/London" | "Europe/Lisbon" | "Africa/Abidjan" | "Europe/Prague" | "Europe/Berlin" | "Europe/Paris" | "Europe/Warsaw" | "Africa/Lagos" | "Europe/Athens" | "Europe/Kyiv" | "Europe/Helsinki" | "Africa/Cairo" | "Africa/Johannesburg" | "Europe/Istanbul" | "Europe/Moscow" | "Asia/Riyadh" | "Africa/Nairobi" | "Asia/Tehran" | "Asia/Dubai" | "Asia/Baku" | "Asia/Kabul" | "Asia/Karachi" | "Asia/Tashkent" | "Asia/Kolkata" | "Asia/Kathmandu" | "Asia/Dhaka" | "Asia/Almaty" | "Asia/Yangon" | "Asia/Bangkok" | "Asia/Jakarta" | "Asia/Shanghai" | "Asia/Singapore" | "Australia/Perth" | "Australia/Eucla" | "Asia/Tokyo" | "Asia/Seoul" | "Australia/Darwin" | "Australia/Adelaide" | "Australia/Brisbane" | "Australia/Sydney" | "Pacific/Port_Moresby" | "Australia/Lord_Howe" | "Pacific/Noumea" | "Pacific/Auckland" | "Pacific/Fiji" | "Pacific/Chatham" | "Pacific/Tongatapu" | "Pacific/Apia" | "Pacific/Kiritimati";
         };
+        PrintDeviceLabelsRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PrintDeviceLabelsRequest.json
+             */
+            readonly $schema?: string;
+            /** @description Printed in this order */
+            deviceIds: string[];
+            /** @description One page of this size per label, for a label printer. Give exactly one of label and sheet. */
+            label?: components["schemas"]["LabelSize"];
+            /** @description An A4 sheet of labels */
+            sheet?: components["schemas"]["LabelSheet"];
+        };
+        ReservedRange: {
+            description?: string;
+            /** @description The first address, included */
+            first: string;
+            /** @description The last address, included; the same as first for one address */
+            last: string;
+        };
         ResetUserPasswordInputBody: {
             /**
              * Format: uri
@@ -2050,6 +2345,46 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
+        SearchPlace: {
+            id: string;
+            name: string;
+        };
+        SearchResult: {
+            /** @description Where the record is: a device's current building, a floor's or room's building */
+            building?: components["schemas"]["SearchPlace"];
+            /** @description A device's short code, a room's number or a VLAN's ID */
+            code?: string;
+            /** @description The device type's or tag's color */
+            color?: string;
+            /** @description A short second line: a device's model, a building's location, a model's manufacturer or a subnet's name */
+            detail?: string;
+            floor?: components["schemas"]["SearchPlace"];
+            /** @description The device or room type's icon */
+            icon?: string;
+            id: string;
+            /** @enum {string} */
+            kind: "device" | "location" | "building" | "floor" | "room" | "deviceModel" | "manufacturer" | "vlan" | "subnet" | "tag";
+            /**
+             * @description Which field matched; contains means the subnet holds the searched address
+             * @enum {string}
+             */
+            matchedField: "name" | "code" | "ip" | "serialNumber" | "inventoryNumber" | "physicalLabel" | "hostname" | "model" | "manufacturer" | "address" | "number" | "partNumber" | "prefix" | "contains";
+            /** @description That field's value */
+            matchedValue: string;
+            room?: components["schemas"]["SearchPlace"];
+            /**
+             * @description Absent for records without a lifecycle, such as manufacturers and tags
+             * @enum {string}
+             */
+            status?: "planned" | "active" | "decommissioned" | "archived";
+            /**
+             * @description What a tag is for
+             * @enum {string}
+             */
+            tagKind?: "device" | "device_model" | "manufacturer";
+            /** @description The record's name; a subnet's prefix */
+            title: string;
+        };
         SetDevicePlacementRequest: {
             /**
              * Format: uri
@@ -2064,6 +2399,96 @@ export interface components {
             position?: components["schemas"]["Point"];
             /** @description A room on the same floor; leave it out for a device on the floor but in no room */
             roomId?: string;
+        };
+        SubnetAddress: {
+            description?: string;
+            device?: components["schemas"]["SubnetDeviceRef"];
+            first: string;
+            /** @enum {string} */
+            kind: "device" | "gateway" | "reserved" | "dhcp" | "subnet" | "free";
+            last: string;
+            /**
+             * Format: double
+             * @description How many addresses the entry spans
+             */
+            size: number;
+            /** @description The smaller subnet that holds these addresses */
+            subnet?: components["schemas"]["SubnetRef"];
+        };
+        SubnetDeviceRef: {
+            code: string;
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        SubnetRef: {
+            id: string;
+            name?: string;
+            prefix: string;
+        };
+        SubnetResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SubnetResponse.json
+             */
+            readonly $schema?: string;
+            building?: components["schemas"]["BuildingRef"];
+            /** Format: date-time */
+            createdAt: string;
+            description?: string;
+            dhcpRange?: components["schemas"]["AddressRange"];
+            gateway?: string;
+            id: string;
+            location?: components["schemas"]["LocationRef"];
+            name?: string;
+            /** @description The smallest subnet that contains this one, worked out from the prefixes */
+            parentId?: string;
+            /** @description The network in CIDR notation, such as 10.20.0.0/24 */
+            prefix: string;
+            purpose?: string;
+            reservedRanges: components["schemas"]["ReservedRange"][];
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+            /** Format: date-time */
+            updatedAt: string;
+            usage: components["schemas"]["SubnetUsage"];
+            vlan?: components["schemas"]["VLANRef"];
+        };
+        SubnetUsage: {
+            /**
+             * Format: double
+             * @description Addresses in the DHCP range that nothing uses
+             */
+            dhcp: number;
+            /** Format: double */
+            free: number;
+            /**
+             * Format: double
+             * @description Share of usable addresses that are not free, 0–100
+             */
+            percent: number;
+            /**
+             * Format: double
+             * @description Addresses in reserved ranges that nothing uses
+             */
+            reserved: number;
+            /**
+             * Format: double
+             * @description Addresses in smaller subnets inside this one
+             */
+            subnets: number;
+            /**
+             * Format: double
+             * @description Usable addresses; an IPv4 subnet up to /30 leaves out its network and broadcast address. Very large IPv6 counts are approximate.
+             */
+            total: number;
+            /**
+             * Format: double
+             * @description Addresses of devices and the gateway
+             */
+            used: number;
         };
         SuggestLocationRequest: {
             /**
@@ -2116,6 +2541,10 @@ export interface components {
              * @description How many records carry the tag
              */
             usageCount: number;
+        };
+        UnassignedDevice: {
+            device: components["schemas"]["SubnetDeviceRef"];
+            managementIp: string;
         };
         UpdateAccountInputBody: {
             /**
@@ -2389,6 +2818,38 @@ export interface components {
             /** @enum {string} */
             status: "planned" | "active" | "decommissioned" | "archived";
         };
+        UpdateSubnetRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateSubnetRequest.json
+             */
+            readonly $schema?: string;
+            buildingId?: string;
+            description?: string;
+            dhcpRange?: components["schemas"]["AddressRange"];
+            /** @description One address inside the subnet */
+            gateway?: string;
+            /** @description Where the subnet is used; at most one of locationId and buildingId */
+            locationId?: string;
+            name?: string;
+            /** @description The network in CIDR notation; host bits are cleared, so 10.20.0.5/24 is saved as 10.20.0.0/24 */
+            prefix: string;
+            purpose?: string;
+            /** @description The subnet's reserved ranges, replacing the ones it has */
+            reservedRanges?: components["schemas"]["ReservedRange"][];
+            vlanId?: string;
+        };
+        UpdateSubnetStatusRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateSubnetStatusRequest.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
         UpdateTagRequest: {
             /**
              * Format: uri
@@ -2428,6 +2889,31 @@ export interface components {
              */
             role: "viewer" | "editor" | "admin";
         };
+        UpdateVLANRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateVLANRequest.json
+             */
+            readonly $schema?: string;
+            description?: string;
+            name: string;
+            /**
+             * Format: int32
+             * @description The VLAN ID, unique in the instance
+             */
+            number: number;
+        };
+        UpdateVLANStatusRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateVLANStatusRequest.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
         User: {
             /**
              * Format: uri
@@ -2449,6 +2935,41 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             username: string;
+        };
+        VLANRef: {
+            id: string;
+            name: string;
+            /** Format: int32 */
+            number: number;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+        };
+        VLANResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/VLANResponse.json
+             */
+            readonly $schema?: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string;
+            id: string;
+            name: string;
+            /**
+             * Format: int32
+             * @description The VLAN ID, 1–4094
+             */
+            number: number;
+            /** @enum {string} */
+            status: "planned" | "active" | "decommissioned" | "archived";
+            /**
+             * Format: int64
+             * @description How many subnets are on the VLAN
+             */
+            subnetCount: number;
+            /** Format: date-time */
+            updatedAt: string;
         };
     };
     responses: never;
@@ -3507,6 +4028,42 @@ export interface operations {
             };
         };
     };
+    "print-device-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintDeviceLabelsRequest"];
+            };
+        };
+        responses: {
+            /** @description The labels */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-device-models": {
         parameters: {
             query?: {
@@ -3744,6 +4301,8 @@ export interface operations {
             query?: {
                 /** @description Lifecycle statuses to include. Defaults to planned and active. */
                 status?: ("planned" | "active" | "decommissioned" | "archived")[];
+                /** @description Only return the device with this short code, regardless of case. */
+                code?: string;
                 /** @description Only return devices of this type, whether it comes from their model or not. */
                 deviceTypeId?: string;
                 /** @description Only return devices of this model. */
@@ -5125,6 +5684,299 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: {
+                /** @description Text to look for, regardless of case and diacritics. Shorter than two characters finds nothing. */
+                q?: string;
+                /** @description Lifecycle statuses to include. Defaults to planned and active. Records without a lifecycle are always included. */
+                status?: ("planned" | "active" | "decommissioned" | "archived")[];
+                /** @description The most results of each kind */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-subnets": {
+        parameters: {
+            query?: {
+                /** @description Lifecycle statuses to include. Defaults to planned and active. */
+                status?: ("planned" | "active" | "decommissioned" | "archived")[];
+                /** @description Only return subnets on this VLAN. */
+                vlanId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-subnet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSubnetRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-unassigned-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnassignedDevice"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-subnet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-subnet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSubnetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-subnet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-subnet-addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetAddress"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-subnet-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSubnetStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubnetResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-tags": {
         parameters: {
             query: {
@@ -5241,6 +6093,201 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-vlans": {
+        parameters: {
+            query?: {
+                /** @description Lifecycle statuses to include. Defaults to planned and active. */
+                status?: ("planned" | "active" | "decommissioned" | "archived")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VLANResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-vlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVLANRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VLANResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-vlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VLANResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-vlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVLANRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VLANResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-vlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-vlan-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVLANStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VLANResponse"];
+                };
             };
             /** @description Error */
             default: {

@@ -42,6 +42,19 @@ components:
           description: Postal code, in whatever shape the country writes it
           type: string
       type: object
+    AddressRange:
+      additionalProperties: false
+      properties:
+        first:
+          description: The first address, included
+          type: string
+        last:
+          description: The last address, included
+          type: string
+      required:
+        - first
+        - last
+      type: object
     AssetAttachmentResponse:
       additionalProperties: false
       properties:
@@ -627,6 +640,57 @@ components:
         - name
         - status
       type: object
+    CreateSubnetRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/CreateSubnetRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        buildingId:
+          type: string
+        description:
+          type: string
+        dhcpRange:
+          $ref: "#/components/schemas/AddressRange"
+        gateway:
+          description: One address inside the subnet
+          type: string
+        locationId:
+          description: Where the subnet is used; at most one of locationId and buildingId
+          type: string
+        name:
+          maxLength: 200
+          type: string
+        prefix:
+          description: The network in CIDR notation; host bits are cleared, so 10.20.0.5/24 is saved as 10.20.0.0/24
+          maxLength: 50
+          minLength: 1
+          type: string
+        purpose:
+          maxLength: 200
+          type: string
+        reservedRanges:
+          description: Ranges kept free for a purpose; they must not overlap each other
+          items:
+            $ref: "#/components/schemas/ReservedRange"
+          type: array
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        vlanId:
+          type: string
+      required:
+        - prefix
+        - status
+      type: object
     CreateTagRequest:
       additionalProperties: false
       properties:
@@ -709,6 +773,40 @@ components:
         - email
         - password
         - role
+      type: object
+    CreateVLANRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/CreateVLANRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        description:
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        number:
+          description: The VLAN ID, unique in the instance
+          format: int32
+          maximum: 4094
+          minimum: 1
+          type: integer
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - number
+        - name
+        - status
       type: object
     CreatedAPIKey:
       additionalProperties: false
@@ -988,6 +1086,9 @@ components:
             - decommissioned
             - archived
           type: string
+        subnet:
+          $ref: "#/components/schemas/SubnetRef"
+          description: The smallest subnet its management IP falls in
         tags:
           description: The device's tags, by name
           items:
@@ -996,6 +1097,9 @@ components:
         updatedAt:
           format: date-time
           type: string
+        vlan:
+          $ref: "#/components/schemas/VLANRef"
+          description: The VLAN of that subnet
       required:
         - id
         - code
@@ -1451,6 +1555,57 @@ components:
       required:
         - ids
       type: object
+    LabelSheet:
+      additionalProperties: false
+      properties:
+        format:
+          description: Columns x rows, then the width x height of one label in millimeters
+          enum:
+            - 3x8-70x37
+            - 3x7-63.5x38.1
+            - 2x7-99.1x38.1
+            - 4x10-48.5x25.4
+            - 5x13-38.1x21.2
+          type: string
+        startAt:
+          default: 1
+          description: Position of the first label, counted from 1 row by row, to finish a partly used sheet
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - format
+      type: object
+    LabelSize:
+      additionalProperties: false
+      properties:
+        height:
+          description: In millimeters
+          format: double
+          maximum: 100
+          minimum: 12
+          type: number
+        width:
+          description: In millimeters
+          format: double
+          maximum: 150
+          minimum: 20
+          type: number
+      required:
+        - width
+        - height
+      type: object
+    LocationRef:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      type: object
     LocationResponse:
       additionalProperties: false
       properties:
@@ -1793,6 +1948,48 @@ components:
         - timeFormat
         - theme
       type: object
+    PrintDeviceLabelsRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/PrintDeviceLabelsRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        deviceIds:
+          description: Printed in this order
+          items:
+            type: string
+          maxItems: 500
+          minItems: 1
+          type: array
+        label:
+          $ref: "#/components/schemas/LabelSize"
+          description: One page of this size per label, for a label printer. Give exactly one of label and sheet.
+        sheet:
+          $ref: "#/components/schemas/LabelSheet"
+          description: An A4 sheet of labels
+      required:
+        - deviceIds
+      type: object
+    ReservedRange:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 500
+          type: string
+        first:
+          description: The first address, included
+          type: string
+        last:
+          description: The last address, included; the same as first for one address
+          type: string
+      required:
+        - first
+        - last
+      type: object
     ResetUserPasswordInputBody:
       additionalProperties: false
       properties:
@@ -1918,6 +2115,100 @@ components:
         - icon
         - sortOrder
       type: object
+    SearchPlace:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      type: object
+    SearchResult:
+      additionalProperties: false
+      properties:
+        building:
+          $ref: "#/components/schemas/SearchPlace"
+          description: "Where the record is: a device's current building, a floor's or room's building"
+        code:
+          description: A device's short code, a room's number or a VLAN's ID
+          type: string
+        color:
+          description: The device type's or tag's color
+          type: string
+        detail:
+          description: "A short second line: a device's model, a building's location, a model's manufacturer or a subnet's name"
+          type: string
+        floor:
+          $ref: "#/components/schemas/SearchPlace"
+        icon:
+          description: The device or room type's icon
+          type: string
+        id:
+          type: string
+        kind:
+          enum:
+            - device
+            - location
+            - building
+            - floor
+            - room
+            - deviceModel
+            - manufacturer
+            - vlan
+            - subnet
+            - tag
+          type: string
+        matchedField:
+          description: Which field matched; contains means the subnet holds the searched address
+          enum:
+            - name
+            - code
+            - ip
+            - serialNumber
+            - inventoryNumber
+            - physicalLabel
+            - hostname
+            - model
+            - manufacturer
+            - address
+            - number
+            - partNumber
+            - prefix
+            - contains
+          type: string
+        matchedValue:
+          description: That field's value
+          type: string
+        room:
+          $ref: "#/components/schemas/SearchPlace"
+        status:
+          description: Absent for records without a lifecycle, such as manufacturers and tags
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        tagKind:
+          description: What a tag is for
+          enum:
+            - device
+            - device_model
+            - manufacturer
+          type: string
+        title:
+          description: The record's name; a subnet's prefix
+          type: string
+      required:
+        - kind
+        - id
+        - title
+        - matchedField
+        - matchedValue
+      type: object
     SetDevicePlacementRequest:
       additionalProperties: false
       properties:
@@ -1941,6 +2232,175 @@ components:
           type: string
       required:
         - floorId
+      type: object
+    SubnetAddress:
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+        device:
+          $ref: "#/components/schemas/SubnetDeviceRef"
+        first:
+          type: string
+        kind:
+          enum:
+            - device
+            - gateway
+            - reserved
+            - dhcp
+            - subnet
+            - free
+          type: string
+        last:
+          type: string
+        size:
+          description: How many addresses the entry spans
+          format: double
+          type: number
+        subnet:
+          $ref: "#/components/schemas/SubnetRef"
+          description: The smaller subnet that holds these addresses
+      required:
+        - first
+        - last
+        - size
+        - kind
+      type: object
+    SubnetDeviceRef:
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - status
+      type: object
+    SubnetRef:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+      required:
+        - id
+        - prefix
+      type: object
+    SubnetResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SubnetResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        building:
+          $ref: "#/components/schemas/BuildingRef"
+        createdAt:
+          format: date-time
+          type: string
+        description:
+          type: string
+        dhcpRange:
+          $ref: "#/components/schemas/AddressRange"
+        gateway:
+          type: string
+        id:
+          type: string
+        location:
+          $ref: "#/components/schemas/LocationRef"
+        name:
+          type: string
+        parentId:
+          description: The smallest subnet that contains this one, worked out from the prefixes
+          type: string
+        prefix:
+          description: The network in CIDR notation, such as 10.20.0.0/24
+          type: string
+        purpose:
+          type: string
+        reservedRanges:
+          items:
+            $ref: "#/components/schemas/ReservedRange"
+          type: array
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        usage:
+          $ref: "#/components/schemas/SubnetUsage"
+        vlan:
+          $ref: "#/components/schemas/VLANRef"
+      required:
+        - id
+        - prefix
+        - reservedRanges
+        - usage
+        - status
+        - createdAt
+        - updatedAt
+      type: object
+    SubnetUsage:
+      additionalProperties: false
+      properties:
+        dhcp:
+          description: Addresses in the DHCP range that nothing uses
+          format: double
+          type: number
+        free:
+          format: double
+          type: number
+        percent:
+          description: Share of usable addresses that are not free, 0–100
+          format: double
+          type: number
+        reserved:
+          description: Addresses in reserved ranges that nothing uses
+          format: double
+          type: number
+        subnets:
+          description: Addresses in smaller subnets inside this one
+          format: double
+          type: number
+        total:
+          description: Usable addresses; an IPv4 subnet up to /30 leaves out its network and broadcast address. Very large IPv6 counts are approximate.
+          format: double
+          type: number
+        used:
+          description: Addresses of devices and the gateway
+          format: double
+          type: number
+      required:
+        - total
+        - used
+        - reserved
+        - dhcp
+        - subnets
+        - free
+        - percent
       type: object
     SuggestLocationRequest:
       additionalProperties: false
@@ -2067,6 +2527,17 @@ components:
         - usageCount
         - createdAt
         - updatedAt
+      type: object
+    UnassignedDevice:
+      additionalProperties: false
+      properties:
+        device:
+          $ref: "#/components/schemas/SubnetDeviceRef"
+        managementIp:
+          type: string
+      required:
+        - device
+        - managementIp
       type: object
     UpdateAccountInputBody:
       additionalProperties: false
@@ -2538,6 +3009,69 @@ components:
       required:
         - status
       type: object
+    UpdateSubnetRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/UpdateSubnetRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        buildingId:
+          type: string
+        description:
+          type: string
+        dhcpRange:
+          $ref: "#/components/schemas/AddressRange"
+        gateway:
+          description: One address inside the subnet
+          type: string
+        locationId:
+          description: Where the subnet is used; at most one of locationId and buildingId
+          type: string
+        name:
+          maxLength: 200
+          type: string
+        prefix:
+          description: The network in CIDR notation; host bits are cleared, so 10.20.0.5/24 is saved as 10.20.0.0/24
+          maxLength: 50
+          minLength: 1
+          type: string
+        purpose:
+          maxLength: 200
+          type: string
+        reservedRanges:
+          description: The subnet's reserved ranges, replacing the ones it has
+          items:
+            $ref: "#/components/schemas/ReservedRange"
+          type: array
+        vlanId:
+          type: string
+      required:
+        - prefix
+      type: object
+    UpdateSubnetStatusRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/UpdateSubnetStatusRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - status
+      type: object
     UpdateTagRequest:
       additionalProperties: false
       properties:
@@ -2619,6 +3153,52 @@ components:
       required:
         - role
       type: object
+    UpdateVLANRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/UpdateVLANRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        description:
+          type: string
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        number:
+          description: The VLAN ID, unique in the instance
+          format: int32
+          maximum: 4094
+          minimum: 1
+          type: integer
+      required:
+        - number
+        - name
+      type: object
+    UpdateVLANStatusRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/UpdateVLANStatusRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - status
+      type: object
     User:
       additionalProperties: false
       properties:
@@ -2669,6 +3249,75 @@ components:
         - updatedAt
         - hasPassword
         - identities
+      type: object
+    VLANRef:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        number:
+          format: int32
+          type: integer
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - id
+        - number
+        - name
+        - status
+      type: object
+    VLANResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/VLANResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        description:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        number:
+          description: The VLAN ID, 1–4094
+          format: int32
+          type: integer
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        subnetCount:
+          description: How many subnets are on the VLAN
+          format: int64
+          type: integer
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - number
+        - name
+        - status
+        - subnetCount
+        - createdAt
+        - updatedAt
       type: object
   securitySchemes:
     apiKey:
@@ -3646,6 +4295,47 @@ paths:
       summary: Updates the building status of the building with provided id
       tags:
         - buildings
+  /api/device-labels:
+    post:
+      description: Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+      operationId: print-device-labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintDeviceLabelsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: The labels
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns a PDF with QR labels for the given devices
+      tags:
+        - devices
   /api/device-models:
     get:
       operationId: list-device-models
@@ -3912,6 +4602,13 @@ paths:
                 - archived
               type: string
             type: array
+        - description: Only return the device with this short code, regardless of case.
+          explode: false
+          in: query
+          name: code
+          schema:
+            description: Only return the device with this short code, regardless of case.
+            type: string
         - description: Only return devices of this type, whether it comes from their model or not.
           explode: false
           in: query
@@ -5284,6 +5981,313 @@ paths:
       summary: Updates the status of the room with the provided id
       tags:
         - rooms
+  /api/search:
+    get:
+      description: Searches devices, locations, buildings, floors, rooms, models, manufacturers, VLANs, subnets and tags. Exact matches come first, then matches at the start of a field, then anywhere in it. A full IP address also finds the most specific subnet that holds it.
+      operationId: search
+      parameters:
+        - description: Text to look for, regardless of case and diacritics. Shorter than two characters finds nothing.
+          explode: false
+          in: query
+          name: q
+          schema:
+            description: Text to look for, regardless of case and diacritics. Shorter than two characters finds nothing.
+            maxLength: 200
+            type: string
+        - description: Lifecycle statuses to include. Defaults to planned and active. Records without a lifecycle are always included.
+          explode: false
+          in: query
+          name: status
+          schema:
+            description: Lifecycle statuses to include. Defaults to planned and active. Records without a lifecycle are always included.
+            items:
+              enum:
+                - planned
+                - active
+                - decommissioned
+                - archived
+              type: string
+            type: array
+        - description: The most results of each kind
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 10
+            description: The most results of each kind
+            format: int32
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SearchResult"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Finds records by name, code, address, serial or inventory number and the like
+      tags:
+        - search
+  /api/subnets:
+    get:
+      operationId: list-subnets
+      parameters:
+        - description: Lifecycle statuses to include. Defaults to planned and active.
+          explode: false
+          in: query
+          name: status
+          schema:
+            description: Lifecycle statuses to include. Defaults to planned and active.
+            items:
+              enum:
+                - planned
+                - active
+                - decommissioned
+                - archived
+              type: string
+            type: array
+        - description: Only return subnets on this VLAN.
+          explode: false
+          in: query
+          name: vlanId
+          schema:
+            description: Only return subnets on this VLAN.
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SubnetResponse"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns all subnets with their usage, IPv4 before IPv6 and in address order
+      tags:
+        - subnets
+    post:
+      description: Refused when the same network is already there; a subnet may sit inside a larger one.
+      operationId: create-subnet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubnetRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubnetResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Creates a subnet
+      tags:
+        - subnets
+  /api/subnets/unassigned-devices:
+    get:
+      operationId: list-unassigned-devices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UnassignedDevice"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns planned and active devices whose management IP is in no subnet
+      tags:
+        - subnets
+  /api/subnets/{id}:
+    delete:
+      description: Its reserved ranges go with it. Smaller subnets and device addresses inside it then belong to the next larger subnet.
+      operationId: delete-subnet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Deletes the subnet with the provided id
+      tags:
+        - subnets
+    get:
+      operationId: get-subnet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubnetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns the subnet with the provided id
+      tags:
+        - subnets
+    put:
+      operationId: update-subnet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSubnetRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubnetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Updates the subnet with the provided id
+      tags:
+        - subnets
+  /api/subnets/{id}/addresses:
+    get:
+      description: Lists planned and active devices whose management IP falls in the subnet and not in a smaller one, the gateway, reserved ranges, the DHCP range, smaller subnets inside it and the free ranges between them. Entries can overlap, such as a device inside the DHCP range; free ranges never do.
+      operationId: list-subnet-addresses
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SubnetAddress"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Lays out the subnet's addresses in order
+      tags:
+        - subnets
+  /api/subnets/{id}/status:
+    patch:
+      operationId: update-subnet-status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSubnetStatusRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubnetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Updates the status of the subnet with the provided id
+      tags:
+        - subnets
   /api/tags:
     get:
       operationId: list-tags
@@ -5406,4 +6410,189 @@ paths:
       summary: Renames or recolours the tag with the provided id
       tags:
         - tags
+  /api/vlans:
+    get:
+      operationId: list-vlans
+      parameters:
+        - description: Lifecycle statuses to include. Defaults to planned and active.
+          explode: false
+          in: query
+          name: status
+          schema:
+            description: Lifecycle statuses to include. Defaults to planned and active.
+            items:
+              enum:
+                - planned
+                - active
+                - decommissioned
+                - archived
+              type: string
+            type: array
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/VLANResponse"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns all VLANs, ordered by VLAN ID
+      tags:
+        - vlans
+    post:
+      operationId: create-vlan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVLANRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VLANResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Creates a VLAN
+      tags:
+        - vlans
+  /api/vlans/{id}:
+    delete:
+      description: Refused while any subnet is on the VLAN.
+      operationId: delete-vlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Deletes the VLAN with the provided id
+      tags:
+        - vlans
+    get:
+      operationId: get-vlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VLANResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns the VLAN with the provided id
+      tags:
+        - vlans
+    put:
+      operationId: update-vlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVLANRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VLANResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Updates the VLAN with the provided id
+      tags:
+        - vlans
+  /api/vlans/{id}/status:
+    patch:
+      operationId: update-vlan-status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVLANStatusRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VLANResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Updates the status of the VLAN with the provided id
+      tags:
+        - vlans
 

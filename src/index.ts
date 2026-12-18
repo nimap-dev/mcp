@@ -11,6 +11,7 @@ import { registerFloorTools } from './tools/floors.ts'
 import { registerLocationTools } from './tools/locations.ts'
 import { registerManufacturerTools } from './tools/manufacturers.ts'
 import { registerRoomTools } from './tools/rooms.ts'
+import { registerSearchTools } from './tools/search.ts'
 import { registerTagTools } from './tools/tags.ts'
 
 const { version }: { version: string } = createRequire(import.meta.url)(
@@ -25,6 +26,7 @@ serveStdio(
       { name: 'nimap', version },
       { capabilities: { tools: {} } },
     )
+    registerSearchTools(server, api, config)
     registerDeviceTools(server, api, config)
     registerDeviceModelTools(server, api, config)
     registerManufacturerTools(server, api, config)
